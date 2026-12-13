@@ -1,140 +1,64 @@
-# 🧠 Face Mask Detection using SimpleCNN
+# Face Mask Detection
 
-This project implements a deep learning model to classify whether a person is wearing a face mask, wearing it incorrectly, or not wearing one at all. The model is built from scratch using **PyTorch**, with a custom-designed 7-layer Convolutional Neural Network (CNN) followed by multiple fully connected layers.
+A practice project that classifies face mask use into three classes: **worn correctly**, **worn incorrectly** and **no mask**. The neural networks are written from scratch in PyTorch, without a pretrained model.
 
----
-
-## 📐 1. Architecture Overview
-
-### 🔹 Feature Extractor: `self.features`
-
-The feature extractor consists of **7 convolutional blocks**, each built using a loop from the following configuration:
-
-```
-specs = [(3,16), (16,32), (32,64), (64,128), (128,256), (256,512), (512,1024)]
+```mermaid
+flowchart LR
+    A[Photo] --> B[Resize to<br/>224 x 224]
+    B --> C[3 convolution<br/>layers]
+    C --> D[2 fully connected<br/>layers]
+    D --> E[Mask, worn incorrectly<br/>or no mask]
 ```
 
-Each block contains:
-- A 2D Convolution (`Conv2d`)
-- A ReLU activation
-- A MaxPooling layer (2×2)
+## Dataset
 
-Followed by:
-- **Adaptive Average Pooling** to reduce output to (1×1)
+[Face Mask Detection](https://www.kaggle.com/datasets/andrewmvd/face-mask-detection) from Kaggle: 853 images with labelled faces.
 
----
+| Training | Validation | Test |
+|---|---|---|
+| 597 images | 127 images | 129 images |
 
-### 🔹 Classifier: `self.classifier`
+## Result
 
-After the convolutional layers, the feature map is flattened and passed through a **multi-layer perceptron (MLP)** with the following configuration:
+| | Accuracy |
+|---|---|
+| **Best validation accuracy** (15 epochs) | **80.3%** |
+| Always answering "worn correctly" | about 79% |
 
-```
-hidden_units = [512, 256, 128, 64, 32]
-```
+The model is only slightly better than always giving the most common answer, because most photos show a mask worn correctly. Accuracy alone is misleading on unbalanced data like this. The test set has not been scored yet.
 
-Each layer includes:
-- Fully connected (`Linear`)
-- ReLU activation
-- Dropout (p=0.5)
+### What I would improve next
 
-The final output layer produces logits for **3 classes**:
-- `with_mask`
-- `mask_weared_incorrect`
-- `no_mask`
+- **Train on single faces.** Many photos show several people, but each photo gets only the label of the first person. The dataset includes a box for every face, so cropping the faces would give clean labels and more examples.
+- **Balance the classes,** so that "worn incorrectly" and "no mask" count more during training.
+- **Report precision and recall for each class,** not only accuracy.
+- **Start from a pretrained network,** which usually works better on a small dataset.
 
----
+## Files
 
-## 📚 2. Libraries Used
+| File | Purpose |
+|---|---|
+| `train_split.ipynb` | Splits the dataset into training, validation and test sets |
+| `Model_train.ipynb` | **Main notebook:** trains the model above, and can label faces from a webcam |
+| `model_tain.ipynb` | Experiment with a deeper network (7 convolution layers), with no saved results |
+| `xml_xhecking.py` | Checks that every image has a label file, and shows a few examples |
 
-- torch  
-- torchvision  
-- opencv-python  
-- numpy  
-- matplotlib  
-- seaborn  
-- scikit-learn  
+## Run it
 
-Install them via:
+1. Install the packages:
 
-```
-pip install -r requirements.txt
-```
+   ```bash
+   pip install torch torchvision opencv-python numpy matplotlib pillow tqdm jupyter
+   ```
 
----
+2. Download the dataset and put its `images` and `annotations` folders next to the notebooks.
+3. Run `train_split.ipynb` to create the `dataset` folder.
+4. Run `Model_train.ipynb` to train. It saves the best model as `best_mask_cnn.pth`, and the webcam cell uses that file. Press `q` to close the webcam window.
 
-## 🗃️ 3. Dataset
+The trained model is not included in this repository.
 
-- Classes:
-  - `with_mask`
-  - `mask_weared_incorrect`
-  - `no_mask`
-- Preprocessing:
-  - Resizing to 224×224
-  - Normalization
-  - Optional augmentations: horizontal flip, random rotation, etc.
+## Author
 
----
+[Thisuka Kodithuwakku](https://github.com/TNKodi)
 
-## 🚀 4. How to Run
-
-### 🏋️‍♂️ Training
-
-```bash
-python train.py
-```
-
-### 🧪 Inference on an image
-
-```bash
-python detect_mask_image.py --image path/to/image.jpg
-```
-
-### 🎥 Real-Time Detection with Webcam
-
-```bash
-python detect_mask_video.py
-```
-
----
-
-## 📊 5. Model Performance
-
-| Metric             | Value  |
-|--------------------|--------|
-| Training Accuracy  | ~99%   |
-| Validation Accuracy| ~98%   |
-| Loss               | < 0.1  |
-
-You can further evaluate the model using:
-- Confusion Matrix
-- Precision, Recall, F1-Score
-
----
-
-## 📁 6. Project Structure
-
-```
-├── train.py                  # Training script
-├── detect_mask_image.py     # Inference on images
-├── detect_mask_video.py     # Webcam-based detection
-├── SimpleCNN.py             # Model architecture
-├── dataset/                 # Dataset directory
-│   ├── with_mask/
-│   ├── without_mask/
-│   └── mask_weared_incorrect/
-├── requirements.txt
-└── README.md
-```
-
----
-
-## 🤝 7. Contributing
-
-Contributions are welcome!  
-Feel free to fork this repo and open pull requests for any improvements.
-
----
-
-## 📄 8. License
-
-This project is licensed under the **MIT License**.
+Released under the [MIT License](LICENSE).
